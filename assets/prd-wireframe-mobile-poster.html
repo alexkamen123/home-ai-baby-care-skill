@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家庭 AI 看护方案 · 竖版 PRD 框线技术架构图</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--background, #ffffff);
+    color: var(--foreground, #171717);
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .shell {
+    width: 100%;
+    display: flex;
+    justify-content: flex-start;
+  }
+  /* Phone-ratio vertical poster canvas (430px wide on desktop, 100% on phone) */
+  .poster {
+    width: 100%;
+    max-width: 440px;
+    background: var(--card, #ffffff);
+    border: 1.5px solid var(--foreground, #171717);
+    border-radius: var(--radius, 12px);
+    padding: 18px 16px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .p-header {
+    border-bottom: 1.5px solid var(--foreground, #171717);
+    padding-bottom: 10px;
+  }
+  .p-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 10.5px;
+    color: var(--muted-foreground, #525252);
+    margin-bottom: 6px;
+    letter-spacing: 0.04em;
+  }
+  .p-tag {
+    border: 1px solid var(--foreground, #171717);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    color: var(--foreground, #171717);
+  }
+  .p-header h1 {
+    margin: 0 0 4px 0;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--foreground, #111827);
+  }
+  .p-header .sub {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted-foreground, #525252);
+  }
+
+  /* PRD Section Header */
+  .sec-hd {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: var(--foreground, #111827);
+    margin-bottom: 6px;
+  }
+  .sec-num {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 10.5px;
+    padding: 1px 5px;
+    border: 1px solid var(--foreground, #171717);
+    border-radius: 4px;
+    background: var(--muted, #f4f4f5);
+  }
+
+  /* Problem vs Goal wireframe box */
+  .prd-box {
+    border: 1px solid var(--border, #d4d4d8);
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: var(--background, #ffffff);
+  }
+  .prd-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .prd-col {
+    border: 1px dashed var(--border, #a1a1aa);
+    border-radius: 6px;
+    padding: 8px 9px;
+    font-size: 11.5px;
+  }
+  .prd-col strong {
+    display: block;
+    font-size: 11.5px;
+    margin-bottom: 4px;
+    color: var(--foreground, #111827);
+  }
+  .prd-col ul {
+    margin: 0;
+    padding-left: 14px;
+    color: var(--muted-foreground, #525252);
+  }
+  .prd-col li { margin-bottom: 2px; }
+
+  /* Wireframe Architecture Nodes */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .wf-node {
+    border: 1.5px solid var(--foreground, #27272a);
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: var(--background, #ffffff);
+    position: relative;
+  }
+  .wf-node.dashed {
+    border-style: dashed;
+    background: var(--muted, #fafafa);
+  }
+  .wf-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .wf-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--foreground, #111827);
+  }
+  .wf-badge {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 10px;
+    padding: 1px 6px;
+    border: 1px solid var(--border, #a1a1aa);
+    border-radius: 4px;
+    color: var(--muted-foreground, #525252);
+    white-space: nowrap;
+  }
+  .wf-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .wf-cell {
+    border: 1px solid var(--border, #d4d4d8);
+    border-radius: 6px;
+    padding: 7px 8px;
+    background: var(--card, #f9fafb);
+    font-size: 11.2px;
+  }
+  .wf-cell b {
+    display: block;
+    font-size: 11.4px;
+    margin-bottom: 2px;
+    color: var(--foreground, #171717);
+  }
+  .wf-cell span {
+    color: var(--muted-foreground, #525252);
+    display: block;
+  }
+  .wf-line {
+    font-size: 11.3px;
+    color: var(--muted-foreground, #525252);
+    margin: 0;
+  }
+  .wf-line b { color: var(--foreground, #171717); }
+
+  /* Connector Arrow SVG */
+  .arrow-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 24px;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 10.5px;
+    color: var(--muted-foreground, #525252);
+  }
+  .arrow-row svg {
+    width: 16px;
+    height: 22px;
+    stroke: var(--foreground, #27272a);
+    fill: none;
+    stroke-width: 1.6;
+  }
+
+  /* PM Key Trade-offs Table */
+  .kv-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .kv-item {
+    border: 1px solid var(--border, #d4d4d8);
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 11.3px;
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 8px;
+    align-items: start;
+  }
+  .kv-k {
+    font-weight: 700;
+    color: var(--foreground, #111827);
+  }
+  .kv-v {
+    color: var(--muted-foreground, #525252);
+  }
+  .kv-v b { color: var(--foreground, #171717); }
+
+  .p-footer {
+    border-top: 1px solid var(--border, #e5e7eb);
+    padding-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 10px;
+    color: var(--muted-foreground, #71717a);
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="poster">
+
+    <!-- Header -->
+    <div class="p-header">
+      <div class="p-meta">
+        <span>PRD · SYSTEM ARCHITECTURE</span>
+        <span class="p-tag">0 新增硬件</span>
+      </div>
+      <h1>家庭 AI 看护系统 · 技术架构框线图</h1>
+      <p class="sub">解决双职工父母上班、阿姨独带娃焦虑：低成本识别风险，不靠高频提醒轰炸</p>
+    </div>
+
+    <!-- 01 Problem & Product Goal -->
+    <div>
+      <div class="sec-hd"><span class="sec-num">01</span> 产品起点：为什么不用原厂监控？</div>
+      <div class="prd-grid">
+        <div class="prd-col">
+          <strong>原厂监控短板</strong>
+          <ul>
+            <li>能录视频，但提醒极笨</li>
+            <li>基本只报“有哭声/画面动”</li>
+            <li>看不懂玩手机/敷衍/灌奶</li>
+            <li>查事得手动翻长进度条</li>
+          </ul>
+        </div>
+        <div class="prd-col">
+          <strong>本方案核心目标</strong>
+          <ul>
+            <li><b>精准打标</b>：Flash 视觉+听音</li>
+            <li><b>极致降噪</b>：平时完全隐身</li>
+            <li><b>5秒闭环</b>：发15s有声短片</li>
+            <li><b>低成本</b>：月均仅几美元</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02 Wireframe Architecture -->
+    <div>
+      <div class="sec-hd"><span class="sec-num">02</span> 端云协同技术链路（框线架构）</div>
+      <div class="flow">
+
+        <!-- Layer 1 -->
+        <div class="wf-node">
+          <div class="wf-top">
+            <span class="wf-title">L0 · 家庭现有设备采集</span>
+            <span class="wf-badge">LAN · RTSP/HEVC+Opus</span>
+          </div>
+          <p class="wf-line"><b>输入</b>：卧室+客厅家用 4K 摄像头，经本地 <b>go2rtc</b> 直拉 4K 视频流与 48kHz 音频流；4K 无声原片归档私人云盘（本机仅留 2h 热缓存）。</p>
+        </div>
+
+        <div class="arrow-row">
+          <svg viewBox="0 0 16 22"><line x1="8" y1="0" x2="8" y2="18"/><polyline points="4,14 8,19 12,14"/></svg>
+          <span>旁路只读拉流 · 零干扰原厂录播</span>
+        </div>
+
+        <!-- Layer 2 -->
+        <div class="wf-node">
+          <div class="wf-top">
+            <span class="wf-title">L1 · 本地边缘初筛（旧 Mac）</span>
+            <span class="wf-badge">0 费用 · 过滤 97% 噪音</span>
+          </div>
+          <div class="wf-split">
+            <div class="wf-cell">
+              <b>视觉切片 + 4K特写</b>
+              <span>• 20s 环槽滤除静止废帧<br>• 拼 3×3 秒码图（仅 516 tok）<br>• 0.6s 裁 4K 餐椅/宝宝 720p 特写</span>
+            </div>
+            <div class="wf-cell">
+              <b>本地纯内存听音门控</b>
+              <span>• 20s 内存环槽 + 动态底噪<br>• Silero VAD + YAMNet(CPU 5%)<br>• 跨机位 60s 串音去重</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="arrow-row">
+          <svg viewBox="0 0 16 22"><line x1="8" y1="0" x2="8" y2="18"/><polyline points="4,14 8,19 12,14"/></svg>
+          <span>仅关键动作/心跳/声音异常触发上云</span>
+        </div>
+
+        <!-- Layer 3 -->
+        <div class="wf-node">
+          <div class="wf-top">
+            <span class="wf-title">L2 · 云端大小模型分层推理</span>
+            <span class="wf-badge">Inline 传输 · 不留存</span>
+          </div>
+          <div class="wf-split">
+            <div class="wf-cell">
+              <b>常规快判（2–4 秒）</b>
+              <span>• Gemini Flash-Lite 关思考<br>• 输出固定 JSON 结构标签<br>• 无声图：免费优先→付费兜底</span>
+            </div>
+            <div class="wf-cell">
+              <b>高危 &amp; 声音强复核</b>
+              <span>• 声音强制付费通道（防训练）<br>• 高危切强模型+密帧二次复核<br>• 硬编码日/月费用熔断闸</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="arrow-row">
+          <svg viewBox="0 0 16 22"><line x1="8" y1="0" x2="8" y2="18"/><polyline points="4,14 8,19 12,14"/></svg>
+          <span>结构化标签进入本地确定性策略引擎</span>
+        </div>
+
+        <!-- Layer 4 -->
+        <div class="wf-node">
+          <div class="wf-top">
+            <span class="wf-title">L3 · 规则防打扰 &amp; 手机 IM 触达</span>
+            <span class="wf-badge">工作日/周末自动分模式</span>
+          </div>
+          <div class="wf-split">
+            <div class="wf-cell">
+              <b>🚨 4类禁忌 → 即时强提醒</b>
+              <span>• 安全：埋脸/跌落/拍打/灌奶<br>• 情绪：粗暴训斥/尖哭无回应<br>• 失职：清醒玩手机≥5m/累计30m<br>• <b>直发卡片+秒码+15s有声MP4</b></span>
+            </div>
+            <div class="wf-cell">
+              <b>📋 正常日常 → 静默汇总</b>
+              <span>• 放行：熟睡玩手机/清醒趴玩/<br>&nbsp;&nbsp;轻哭及时温柔安抚<br>• 12:30 / 18:30 / 21:30 发交互<br>&nbsp;&nbsp;简报（KPI + 合并日程表）</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="arrow-row">
+          <svg viewBox="0 0 16 22"><line x1="8" y1="0" x2="8" y2="18"/><polyline points="4,14 8,19 12,14"/></svg>
+          <span>每日 22:00 异步回流强模型复盘</span>
+        </div>
+
+        <!-- Layer 5: RSI -->
+        <div class="wf-node dashed">
+          <div class="wf-top">
+            <span class="wf-title">L4 · RSI 每日自进化闭环</span>
+            <span class="wf-badge">小模型保快 × 大模型管准</span>
+          </div>
+          <p class="wf-line">每晚强思考模型异步抽检当日漏斗与原图 → 归因误报/漏报（如夜视陪睡、远景餐椅）→ 沉淀<b>黄金回归样本集</b> → 持续微调提示词与阈值（前 2 天人工确认，对齐后受控自动迭代）。</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 03 PM Trade-offs -->
+    <div>
+      <div class="sec-hd"><span class="sec-num">03</span> 给 PM 的 4 个关键工程取舍</div>
+      <div class="kv-list">
+        <div class="kv-item">
+          <div class="kv-k">不传整段视频</div>
+          <div class="kv-v">3×3 拼图仅占 <b>516 tokens</b>，比直传 20s 视频省 <b>10 倍</b>成本，且带精确秒码水印。</div>
+        </div>
+        <div class="kv-item">
+          <div class="kv-k">4K裁剪胜物理变焦</div>
+          <div class="kv-v">单流物理变焦会丢客厅全景且照不到边缘餐椅；<b>4K 原画局部 720p 特写</b>全景细节兼得。</div>
+        </div>
+        <div class="kv-item">
+          <div class="kv-k">按响应分级降噪</div>
+          <div class="kv-v">实测砍掉 <b>95%+ 假警报</b>：轻哭及时哄不弹窗，只报无回应/训斥/尖哭，彻底杜绝报警疲劳。</div>
+        </div>
+        <div class="kv-item">
+          <div class="kv-k">隐私与费用双锁</div>
+          <div class="kv-v">日常闲聊不落盘，仅告警留 15s 原声 7 天；声音复核强制付费不训练 + <b>硬熔断上限</b>。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="p-footer">
+      <span>HOME AI GUARDIAN · PRD WIREFRAME</span>
+      <span>LOCAL FILTER + CLOUD FLASH + RSI</span>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>
