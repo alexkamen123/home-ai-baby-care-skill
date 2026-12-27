@@ -25,6 +25,7 @@ golden-samples/
 *.[jJ][pP][gG]
 *.jpeg
 *.png
+!/assets/prd-wireframe-mobile-poster.png
 *.heic
 *.webp
 *.gif

@@ -2,6 +2,24 @@
 
 [返回首页](../README.md) · [场景规则](prd-rules-matrix.md) · [提示词](prompts-and-schemas.md)
 
+## 主机与安装
+
+任意满足负载要求的 Mac / Linux / Windows 常开主机都可使用。建议先在普通用户账户运行 `python3 scripts/check_env.py`。自检只做命令版本查询和可选模块发现，不会安装工具。下表供缺项时手动选择，FFmpeg 包通常同时提供 ffprobe。
+
+| 环境 | Python 3.10+ 和 Git | 视频工具 |
+| --- | --- | --- |
+| macOS，已安装 Homebrew | `brew install python git` | `brew install ffmpeg` |
+| Debian / Ubuntu，使用 apt | `sudo apt update` 后执行 `sudo apt install python3 git` | `sudo apt install ffmpeg` |
+| Windows，使用 PowerShell 和 WinGet | `winget install --exact --id Python.Python.3.12` 和 `winget install --exact --id Git.Git` | `winget install --exact --id Gyan.FFmpeg` |
+
+安装后重开终端检查 `python3 --version`，Windows 可用 `py -3 --version`。如果发行版默认版本过旧，请另外安装受支持的 [Python](https://www.python.org/downloads/)，勿覆盖系统解释器。其他 Linux 发行版用对应包管理器。
+
+go2rtc 使用[官方发行包](https://github.com/AlexxIT/go2rtc/releases)。自检按系统和架构列出下载示例，先核验发行版本、来源和摘要，再解压到私有工具目录。确认可执行文件名为 `go2rtc` 或 `go2rtc.exe`，所在目录已加入 PATH，类 Unix 系统还需检查执行权限。自检通过后仍需单独验证解码负载、设备授权和模型兼容性。
+
+## 消息通道
+
+可适配任意 IM 通道。飞书 Card 2.0 是已实测的参考示例，企业微信、钉钉、Telegram 等需按各自的机器人能力接入并验证。业务层只输出事件编号、风险、机位代称、时间、提醒文案和允许的附件类型。适配器选择收件人和格式，按事件编号防止重发。没有交互卡片时使用纯文字，附件权限不足时保留文字和秒码。没有合规收件人时只在本地提示。把平台受理、手机到达和可播放分别记账。
+
 ## 1　先把时钟和全景保住
 
 同一摄像头只建立一个获准的上游，由本机 go2rtc 分发。管理端口和取流端口只绑定回环地址，限制能读取流的本机账户。检查设备授权与实际编码，协议不兼容时停在合成源。下例只描述虚构的本地转发出口，源端凭据另用私有配置注入。
@@ -63,7 +81,7 @@ ffprobe -v error -rtsp_transport tcp -show_entries stream=index,codec_type,codec
 highpass=f=100:precision=f32,dynaudnorm=f=150:g=5:peak=0.55:maxgain=17.78:targetrms=0.145:threshold=0.0015,alimiter=limit=0.55:level=false:latency=true
 ```
 
-触发时锁定前 15 秒，用同代次无声视频合成 640 × 360 H.264 Baseline + AAC 64 kbit/s 的 MP4。探测双轨、时长和起止偏移后发送。跨片缺失或音画漂移时保留文字和秒码，不拼错片。本机告警目录权限 0700、文件 0600，7 天清理并检查残留。接收端如无法满足保留要求，只发文字。
+触发时锁定前 15 秒，用同代次无声视频合成 640 × 360 H.264 Baseline + AAC 64 kbit/s 的 MP4。探测双轨、时长和起止偏移后发送。跨片缺失或音画漂移时保留文字和秒码，不拼错片。本机告警只授予运行账户访问权限。macOS 和 Linux 使用目录 0700、文件 0600，Windows 使用 NTFS 访问控制列表并检查继承权限。7 天清理并检查残留。接收端如无法满足保留要求，只发文字。
 
 ## 4　隐私先于价格
 

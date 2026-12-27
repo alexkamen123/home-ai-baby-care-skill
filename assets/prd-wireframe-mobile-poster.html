@@ -20,7 +20,7 @@
     display: flex;
     justify-content: flex-start;
   }
-  /* Phone-ratio vertical poster canvas (430px wide on desktop, 100% on phone) */
+  /* Phone-ratio vertical poster canvas (440px wide on desktop, 100% on phone) */
   .poster {
     width: 100%;
     max-width: 440px;
@@ -238,6 +238,15 @@
     font-size: 10px;
     color: var(--muted-foreground, #71717a);
   }
+.wf-line.host { margin: 0 0 8px; }
+  .wf-line, .kv-item, .wf-cell, .prd-col, .prd-col strong, .wf-cell b { font-size: 12px; }
+  .wf-title, .sec-hd { font-size: 14px; }
+  .wf-top, .p-meta, .p-footer { flex-wrap: wrap; }
+  .p-header h1 { font-size: 19px; }
+  .wf-cell, .kv-v { overflow-wrap: anywhere; }
+  @media(max-width: 380px) {
+    .wf-split, .prd-grid, .kv-item { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -248,32 +257,32 @@
     <div class="p-header">
       <div class="p-meta">
         <span>PRD · SYSTEM ARCHITECTURE</span>
-        <span class="p-tag">0 新增硬件</span>
+        <span class="p-tag">复用已有设备</span>
       </div>
       <h1>家庭 AI 看护系统 · 技术架构框线图</h1>
-      <p class="sub">解决双职工父母上班、阿姨独带娃焦虑：低成本识别风险，不靠高频提醒轰炸</p>
+      <p class="sub">宝宝哭了，有人及时回应吗？把需要马上看的事和日常简报分开。</p>
     </div>
 
     <!-- 01 Problem & Product Goal -->
     <div>
-      <div class="sec-hd"><span class="sec-num">01</span> 产品起点：为什么不用原厂监控？</div>
+      <div class="sec-hd"><span class="sec-num">01</span> 父母真正关心什么</div>
       <div class="prd-grid">
         <div class="prd-col">
-          <strong>原厂监控短板</strong>
+          <strong>单看录像的难处</strong>
           <ul>
-            <li>能录视频，但提醒极笨</li>
-            <li>基本只报“有哭声/画面动”</li>
-            <li>看不懂玩手机/敷衍/灌奶</li>
-            <li>查事得手动翻长进度条</li>
+            <li>看见动作，难判断前因后果</li>
+            <li>收到哭声提醒，仍得翻录像</li>
+            <li>不清楚大人有没有回应</li>
+            <li>频繁弹窗容易打断工作</li>
           </ul>
         </div>
         <div class="prd-col">
-          <strong>本方案核心目标</strong>
+          <strong>希望手机这样提醒</strong>
           <ul>
-            <li><b>精准打标</b>：Flash 视觉+听音</li>
-            <li><b>极致降噪</b>：平时完全隐身</li>
-            <li><b>5秒闭环</b>：发15s有声短片</li>
-            <li><b>低成本</b>：月均仅几美元</li>
+            <li>声音和画面对齐到秒</li>
+            <li>轻哭已安抚，收入简报</li>
+            <li>遇到风险，先提醒再补短片</li>
+            <li>日月双限额，超限停付费</li>
           </ul>
         </div>
       </div>
@@ -281,99 +290,100 @@
 
     <!-- 02 Wireframe Architecture -->
     <div>
-      <div class="sec-hd"><span class="sec-num">02</span> 端云协同技术链路（框线架构）</div>
+      <div class="sec-hd"><span class="sec-num">02</span> 从摄像头到手机</div>
       <div class="flow">
 
         <!-- Layer 1 -->
         <div class="wf-node">
           <div class="wf-top">
             <span class="wf-title">L0 · 家庭现有设备采集</span>
-            <span class="wf-badge">LAN · RTSP/HEVC+Opus</span>
+            <span class="wf-badge">局域网 · 只读</span>
           </div>
-          <p class="wf-line"><b>输入</b>：卧室+客厅家用 4K 摄像头，经本地 <b>go2rtc</b> 直拉 4K 视频流与 48kHz 音频流；4K 无声原片归档私人云盘（本机仅留 2h 热缓存）。</p>
+          <p class="wf-line">经知情同意，用 <b>go2rtc</b> 读取家用摄像头。录像只保留视频轨，收音和归档分别授权。</p>
         </div>
 
         <div class="arrow-row">
           <svg viewBox="0 0 16 22"><line x1="8" y1="0" x2="8" y2="18"/><polyline points="4,14 8,19 12,14"/></svg>
-          <span>旁路只读拉流 · 零干扰原厂录播</span>
+          <span>保留原始全景，另取副本分析</span>
         </div>
 
         <!-- Layer 2 -->
         <div class="wf-node">
           <div class="wf-top">
-            <span class="wf-title">L1 · 本地边缘初筛（旧 Mac）</span>
-            <span class="wf-badge">0 费用 · 过滤 97% 噪音</span>
+            <span class="wf-title">L1 · 本地初筛</span>
+            <span class="wf-badge">回放候选减少约 97%</span>
           </div>
+          <p class="wf-line host">任意旧电脑（Mac / Linux / Windows）常开，先测解码负载。</p>
           <div class="wf-split">
             <div class="wf-cell">
-              <b>视觉切片 + 4K特写</b>
-              <span>• 20s 环槽滤除静止废帧<br>• 拼 3×3 秒码图（仅 516 tok）<br>• 0.6s 裁 4K 餐椅/宝宝 720p 特写</span>
+              <b>全景与 4K 特写</b>
+              <span>• 20 秒窗口选 9 帧<br>• 拼图逐格标注实际秒码<br>• 从原画裁出餐椅特写</span>
             </div>
             <div class="wf-cell">
-              <b>本地纯内存听音门控</b>
-              <span>• 20s 内存环槽 + 动态底噪<br>• Silero VAD + YAMNet(CPU 5%)<br>• 跨机位 60s 串音去重</span>
+              <b>声音只在内存中初筛</b>
+              <span>• 20 秒循环缓冲，跟踪底噪<br>• Silero VAD + YAMNet<br>• 60 秒内合并跨机位串音</span>
             </div>
           </div>
         </div>
 
         <div class="arrow-row">
           <svg viewBox="0 0 16 22"><line x1="8" y1="0" x2="8" y2="18"/><polyline points="4,14 8,19 12,14"/></svg>
-          <span>仅关键动作/心跳/声音异常触发上云</span>
+          <span>默认本地，获准后才按需上云</span>
         </div>
 
         <!-- Layer 3 -->
         <div class="wf-node">
           <div class="wf-top">
-            <span class="wf-title">L2 · 云端大小模型分层推理</span>
-            <span class="wf-badge">Inline 传输 · 不留存</span>
+            <span class="wf-title">L2 · 可选的云端复核</span>
+            <span class="wf-badge">先查权限和预算</span>
           </div>
           <div class="wf-split">
             <div class="wf-cell">
-              <b>常规快判（2–4 秒）</b>
-              <span>• Gemini Flash-Lite 关思考<br>• 输出固定 JSON 结构标签<br>• 无声图：免费优先→付费兜底</span>
+              <b>轻量模型快判</b>
+              <span>• Flash-Lite 级模型提取线索<br>• 固定 JSON 结构返回结果<br>• 免费仅限非敏感无声样例</span>
             </div>
             <div class="wf-cell">
-              <b>高危 &amp; 声音强复核</b>
-              <span>• 声音强制付费通道（防训练）<br>• 高危切强模型+密帧二次复核<br>• 硬编码日/月费用熔断闸</span>
+              <b>强模型复核</b>
+              <span>• 声音上云只走合规付费通道<br>• 高危补看同秒前后的密集帧<br>• 复核失败保留原风险</span>
             </div>
           </div>
         </div>
 
         <div class="arrow-row">
           <svg viewBox="0 0 16 22"><line x1="8" y1="0" x2="8" y2="18"/><polyline points="4,14 8,19 12,14"/></svg>
-          <span>结构化标签进入本地确定性策略引擎</span>
+          <span>本地规则按风险和回应分级</span>
         </div>
 
         <!-- Layer 4 -->
         <div class="wf-node">
           <div class="wf-top">
-            <span class="wf-title">L3 · 规则防打扰 &amp; 手机 IM 触达</span>
-            <span class="wf-badge">工作日/周末自动分模式</span>
+            <span class="wf-title">L3 · 任意 IM 通知</span>
+            <span class="wf-badge">独带 / 家人在场</span>
           </div>
           <div class="wf-split">
             <div class="wf-cell">
-              <b>🚨 4类禁忌 → 即时强提醒</b>
-              <span>• 安全：埋脸/跌落/拍打/灌奶<br>• 情绪：粗暴训斥/尖哭无回应<br>• 失职：清醒玩手机≥5m/累计30m<br>• <b>直发卡片+秒码+15s有声MP4</b></span>
+              <b>立即查看现场</b>
+              <span>• 疑似跌落、拍打或强喂<br>• 剧烈尖哭、疑似遮挡口鼻<br>• 先发文字和秒码<br>• 获准后补 15 秒有声短片</span>
             </div>
             <div class="wf-cell">
-              <b>📋 正常日常 → 静默汇总</b>
-              <span>• 放行：熟睡玩手机/清醒趴玩/<br>&nbsp;&nbsp;轻哭及时温柔安抚<br>• 12:30 / 18:30 / 21:30 发交互<br>&nbsp;&nbsp;简报（KPI + 合并日程表）</span>
+              <b>日常合并成简报</b>
+              <span>• 清醒趴玩、轻哭已安抚<br>• 12:30 / 18:30 / 21:30<br>• 可用文字、表格或卡片<br>• 飞书 Card 2.0 是参考示例</span>
             </div>
           </div>
         </div>
 
         <div class="arrow-row">
           <svg viewBox="0 0 16 22"><line x1="8" y1="0" x2="8" y2="18"/><polyline points="4,14 8,19 12,14"/></svg>
-          <span>每日 22:00 异步回流强模型复盘</span>
+          <span>每天 22:00 抽查误报与漏报</span>
         </div>
 
         <!-- Layer 5: RSI -->
         <div class="wf-node dashed">
           <div class="wf-top">
-            <span class="wf-title">L4 · RSI 每日自进化闭环</span>
-            <span class="wf-badge">小模型保快 × 大模型管准</span>
+            <span class="wf-title">L4 · RSI 每日复盘</span>
+            <span class="wf-badge">默认只读</span>
           </div>
-          <p class="wf-line">每晚强思考模型异步抽检当日漏斗与原图 → 归因误报/漏报（如夜视陪睡、远景餐椅）→ 沉淀<b>黄金回归样本集</b> → 持续微调提示词与阈值（前 2 天人工确认，对齐后受控自动迭代）。</p>
+          <p class="wf-line">小模型整理记录，强模型查错，家长确认后加入<b>回归样本库</b>。前两天人工决定，第 3 天起另获授权才可在限定范围内调优。</p>
         </div>
 
       </div>
@@ -381,23 +391,23 @@
 
     <!-- 03 PM Trade-offs -->
     <div>
-      <div class="sec-hd"><span class="sec-num">03</span> 给 PM 的 4 个关键工程取舍</div>
+      <div class="sec-hd"><span class="sec-num">03</span> 四个关键取舍</div>
       <div class="kv-list">
         <div class="kv-item">
           <div class="kv-k">不传整段视频</div>
-          <div class="kv-v">3×3 拼图仅占 <b>516 tokens</b>，比直传 20s 视频省 <b>10 倍</b>成本，且带精确秒码水印。</div>
+          <div class="kv-v">按示例计价，九宫格用 516 个图像 token，视觉输入成本约为直传 20 秒视频的 <b>1/10</b>。</div>
         </div>
         <div class="kv-item">
-          <div class="kv-k">4K裁剪胜物理变焦</div>
-          <div class="kv-v">单流物理变焦会丢客厅全景且照不到边缘餐椅；<b>4K 原画局部 720p 特写</b>全景细节兼得。</div>
+          <div class="kv-k">保留全景</div>
+          <div class="kv-v">单流变焦可能切掉画面边缘的餐椅。从 <b>4K 原画</b>裁出 720p 特写，仍可回看周围动作。</div>
         </div>
         <div class="kv-item">
           <div class="kv-k">按响应分级降噪</div>
-          <div class="kv-v">实测砍掉 <b>95%+ 假警报</b>：轻哭及时哄不弹窗，只报无回应/训斥/尖哭，彻底杜绝报警疲劳。</div>
+          <div class="kv-v">旧声音候选从 129 条减至 4 条，减少 <b>125/129</b>。这是单帧回算，全天误报率仍需验证。</div>
         </div>
         <div class="kv-item">
           <div class="kv-k">隐私与费用双锁</div>
-          <div class="kv-v">日常闲聊不落盘，仅告警留 15s 原声 7 天；声音复核强制付费不训练 + <b>硬熔断上限</b>。</div>
+          <div class="kv-v">普通音频不落盘。本机获准的告警原声最多保留一周。付费请求先预留额度，超限停用。</div>
         </div>
       </div>
     </div>
@@ -405,7 +415,7 @@
     <!-- Footer -->
     <div class="p-footer">
       <span>HOME AI GUARDIAN · PRD WIREFRAME</span>
-      <span>LOCAL FILTER + CLOUD FLASH + RSI</span>
+      <span>成人现场照护不可替代</span>
     </div>
 
   </div>

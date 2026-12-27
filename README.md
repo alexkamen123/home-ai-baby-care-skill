@@ -1,5 +1,39 @@
 # 家庭 AI 视觉 + 声音看护助手
 
+**可直接交给 Claude Code / Codex / Cursor / OpenCode 执行的完整 Agent Skill + 离线演示。** 用 Python 3.10+ 即可在本地试跑，无需摄像头、云账号或第三方 Python 包。
+
+支持 Mac / Linux / Windows 常开主机，可适配任意 IM 通道，包括飞书、企业微信、钉钉和 Telegram。飞书 Card 2.0 是已实测的参考示例。实际接入要按设备和所选通道配置适配器。
+
+[快速开始](#快速开始) · [给 Agent 的提示词](#给-agent-的提示词) · [五阶段搭建指南](SKILL.md)
+
+![家庭 AI 看护技术架构框线图](assets/prd-wireframe-mobile-poster.png)
+
+[查看或下载可编辑的 HTML 源文件](assets/prd-wireframe-mobile-poster.html) · [打开高清原图](assets/prd-wireframe-mobile-poster.png)
+
+## 快速开始
+
+用 Git 克隆，或从 GitHub 下载 ZIP 后解压。在仓库根目录执行 `python3 scripts/check_env.py` 即可自查。
+
+```sh
+git clone https://github.com/alexkamen123/home-ai-baby-care-skill.git home-ai-baby-care
+cd home-ai-baby-care
+python3 scripts/check_env.py
+python3 scripts/demo.py
+```
+
+Windows 若使用 Python 启动器，把 `python3` 换成 `py -3`。还没装 Python 或 Git 时，先看[各系统安装方法](references/architecture-and-cost.md#主机与安装)。
+
+- 自检不安装软件、不连接设备。退出码 0 表示当前 Python 能跑演示。接入视频前，加 `--strict` 检查 Git、FFmpeg、FFprobe 和 go2rtc，缺项时返回 1。声音模块 onnxruntime 为可选项。
+- 看到“离线示例通过 13/13”即可继续。演示只使用虚构事件，设备、消息收发和现场效果须另验。
+
+## 给 Agent 的提示词
+
+在 Claude Code、Codex、Cursor、OpenCode 或 Antigravity 打开仓库目录，复制下面这段话。
+
+> 请读取当前目录的 SKILL.md，按 home-ai-baby-care 从 Stage 0 开始。先运行 scripts/check_env.py 和 scripts/demo.py，列出当前系统的缺项和分阶段实施清单。根据我的常开主机和消息通道，在独立私有目录生成适配器和测试。未取得相应许可前，只用合成数据，不访问摄像头、不上传、不计费、不发消息。每阶段给我可核对的结果和停止办法。
+
+## 为什么做这个工具
+
 **宝宝哭了，有人马上抱起来哄吗？** 对上班的父母来说，这个问题比“检测到哭声”更有用。
 
 双职工家庭白天常由阿姨独自带娃。妈妈在会上收到一条哭声提醒，打开监控，宝宝已经安静了。她想知道刚才发生了什么，还得拖着进度条找。试用的原厂监控能录像，主要提醒哭声和移动，很难回答照护人是否一直看手机、是否及时回应，或有没有疑似强行灌奶、下手过重的动作。整天让大模型盯视频既贵又容易打扰工作。
@@ -8,7 +42,7 @@
 
 [五阶段搭建指南](SKILL.md) · [23 类场景](references/prd-rules-matrix.md) · [架构与成本](references/architecture-and-cost.md) · [提示词和数据格式](references/prompts-and-schemas.md) · [每日复盘](references/rsi-playbook.md)
 
-> **使用边界**　这是一份可以交给编程助手执行的开源 Skill，附离线规则演示。接入设备和消息平台仍需实现适配器。请持续安排成年人现场照护。抽帧、断流和模型错误都会漏报，沉默不能证明安全。不可用于医疗判断或自动考核照护人。
+> **使用边界**　请持续安排成年人现场照护。抽帧、断流和模型错误都会漏报，沉默不能证明安全。不可用于医疗判断或自动考核照护人。
 
 ## 手机上会看到什么
 
@@ -17,36 +51,6 @@
 | 轻哭后马上有人俯身安抚 | 午间简报多一条“已回应”，不弹窗 |
 | 独带时持续哭闹，多次观察未见回应 | 橙色提醒，附机位、时间和回看入口 |
 | 疑似强行喂食，同时剧烈尖哭 | 红色提醒先到，提示立即查看现场。获准后补发事发前 15 秒有声短片 |
-
-**[下载竖版手机架构海报](assets/prd-wireframe-mobile-poster.html)**，在 GitHub 文件页选 Download raw file，用浏览器打开即可截图。原版海报保留产品设计时的简写。“5 秒”是目标，“不留存”仅指应用不主动存普通音频。图中的降噪、费用和性能仅适用于特定假设或回放样本，具体见下文。
-
-## 从两路摄像头到一条提醒
-
-```mermaid
-flowchart TD
-  A["L0 · 家用摄像头 → 局域网 go2rtc 直拉"]
-  B["L1 · 4K 全景保留<br/>原画 ROI 特写 + 3×3 秒码图"]
-  C["L1 · 20 秒纯内存听音<br/>Silero VAD + YAMNet<br/>旧样本粗筛约减少 97%"]
-  D["L2 · Flash-Lite 级秒判<br/>关闭思考或设最低档<br/>合规无声样例 Free → Paid"]
-  E["L2 · 音频仅 Paid<br/>高危加密集帧交强模型复核"]
-  F["本地规则取更高风险<br/>工作日独带 / 周末在家"]
-  G["L3 · 四类重点事件<br/>先提醒，再补 15 秒有声 MP4"]
-  H["L3 · 日常汇总<br/>Card 2.0 表格 + 折叠秒码"]
-  I["L4 · 每日 22:00 RSI<br/>小模型跑回归，强模型复盘"]
-  J["隐私校验 + 日月预算硬熔断"]
-  A --> B & C
-  B & C --> J
-  J -->|允许的无声图| D
-  J -->|获准的音画| E
-  D -->|高危再过预算锁| E
-  D & E --> F
-  J -->|被拦截，保留本地风险并标缺口| F
-  F --> G & H
-  G & H --> I
-  I -.通过审批和回归后更新.-> F
-```
-
-默认全程本地。图中云端分支须逐项授权并符合供应商条款。四类重点事件包括突发伤害、粗暴动作或强喂、严重声音异常、持续未回应。每类的紧急程度由[判断表](references/prd-rules-matrix.md)决定。
 
 ## 五个影响体验的取舍
 
@@ -64,8 +68,8 @@ flowchart TD
 
 | 旧记录回放 | 算法 | 能说明什么 |
 | --- | --- | --- |
-| 声音粗筛 | 129 个旧候选中保留 4 个，减少 125/129 ≈ 96.9% | 即标题中的 97%。按单帧重算，缺完整滑窗 |
-| 周末手机消息 | 原来 36 条中预计只保留 1 条简报，减少 35/36 ≈ 97.2% | 同一事件的卡片与语音分开计数，含测试消息 |
+| 声音粗筛 | 129 个旧候选中保留 4 个，减少 125/129 ≈ 96.9% | 即图中的 97%。按单帧重算，缺完整滑窗 |
+| 周末手机消息 | 原来 36 条中预计只保留 1 条简报，减少 35/36 ≈ 97.2% | 同一事件的提醒与语音分开计数，含测试消息 |
 
 两次都没有完整的人工真假标签，不能据此宣布全天误报下降 95% 或没有漏报。复用时按[影子试跑](SKILL.md)重新测量。
 
@@ -82,24 +86,10 @@ flowchart TD
 | 准备项 | 复用条件 |
 | --- | --- |
 | 一至两台家用摄像头 | 支持获准的本地取流，4K 有利于远距离裁切。先确认实际清晰度与音轨 |
-| 一台旧 Mac 或 Linux 主机 | 能同时解码、跑本地声音模型并保持录像连续，先做双路负载测试 |
+| 一台常开的 Mac / Linux / Windows 电脑 | 能同时解码、跑本地声音模型并保持录像连续，先做双路负载测试 |
 | 私有存储和手机消息入口 | 按码率算容量，验证收件人、回看权限、撤销与过期清理 |
 | 可选推理服务 | 示例混合负载约 **3.51 美元 / 30 天**，不含存储、电费和流量。详见[计算表](references/architecture-and-cost.md) |
 
 已有设备满足条件时可以零新增硬件。个人家庭默认选择本地推理，接云前先核对用途限制。
-
-## 一键试跑，再交给 Agent
-
-安装 Git 和 Python 3.10+ 后，在空闲目录执行以下命令。演示只处理内置的虚构事件。
-
-```sh
-git clone https://github.com/alexkamen123/home-ai-baby-care-skill.git home-ai-baby-care
-cd home-ai-baby-care
-python3 scripts/demo.py
-```
-
-在 Claude Code、Codex、Antigravity 或 OpenCode 打开该目录，把这段话交给它。显式读取入口即可使用，无需依赖特定版本的自动发现功能。
-
-> 请读取当前目录的 SKILL.md，按 home-ai-baby-care 从 Stage 0 开始。先运行离线演示，给出本机缺项和分阶段实施清单。在独立私有目录生成适配器和测试。未取得相应许可前，只用合成数据，不访问摄像头、不上传、不计费、不发消息。每阶段给我可核对的结果和停止办法。
 
 仓库按 [MIT](LICENSE) 授权。提交反馈请用虚构数据，勿贴家庭素材、日志、密钥或真实设备地址。
